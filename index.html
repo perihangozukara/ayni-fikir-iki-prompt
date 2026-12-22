@@ -43,42 +43,50 @@ ul{margin:0;padding-left:22px;max-width:70ch}li{margin:0 0 8px}
 <body>
 <header class="band deep"><div class="in">
   <h1>Aynı fikir, iki prompt</h1>
-  <p>Gece ormanında küçük bir tilki, fırtına gelmeden ateş böceklerini toplayıp yuvasına ışık taşıyor. Bu fikri birbirini görmeyen iki yapay zekâ ajanına verdim: birine 21, ötekine 165 kelimeyle. <strong>İkisi de iyi bir oyun yaptı. Uzun prompt oyunun iyi olup olmayacağını değil, nasıl bir oyun olacağını belirledi.</strong></p>
+  <p>Gece ormanında küçük bir tilki, fırtına gelmeden ateş böceklerini toplayıp yuvasına ışık taşıyor. Bu fikri birbirini görmeyen iki yapay zekâ ajanına verdim: birine 21, ötekine 165 kelimeyle. <strong>Uzun prompt bana istediğim görünüşü verdi ama iyi oynanan bir oyun vermedi: tilki yavaştı, görüntü bulanıktı, zıplaması tuhaftı. Bunu ajan kendi testlerinde fark etmedi, ben oynayınca gördüm.</strong></p>
   <div class="duo" id="temiz"></div>
 </div></header>
 
 <main>
 <section class="band"><div class="in">
+  <h2>Bir kez oynayıp üç kusur söyledim</h2>
+  <p>“Tilki daha yavaş, görüntü kalitesi düşük, zıplaması da saçma olmuş.” Yapay zekâ bu tek cümleden üç nedeni de buldu ve oyunu düzeltti.</p>
+  <div class="duo" id="duzelt"></div>
+  <div class="rows" id="fark"></div>
+</div></section>
+
+<section class="band deep"><div class="in">
   <h2>Uzun prompt neyi değiştirdi?</h2>
   <p>Solda uzun prompttaki istek, yanında iki oyundaki karşılığı.</p>
   <div class="rows" id="rows"></div>
 </div></section>
 
-<section class="band deep"><div class="in">
+<section class="band"><div class="in">
   <h2>İlk deneme beni yanıltmıştı</h2>
-  <p>Önce iki oyunu da aynı sohbette yaptırdım. Fark büyüktü ve “uzun prompt kazandı” gibi görünüyordu. Ama kısa promptun oyunu ilk hâliyle bırakılmıştı, uzun olanınki üç kez açılıp düzeltilmişti. Temiz deneyde iki ajan da oyununu açtı, oynattı ve düzeltti; kalite farkı büyük ölçüde kapandı.</p>
+  <p>Önce iki oyunu da aynı sohbette yaptırdım. Fark büyüktü ve “uzun prompt kazandı” gibi görünüyordu. Ama kısa promptun oyunu ilk hâliyle bırakılmıştı, uzun olanınki üç kez açılıp düzeltilmişti. Temiz deneyde iki ajan da oyununu açtı, oynattı ve düzeltti; kısa promptla da oynanabilir, dolu bir oyun çıktı.</p>
   <div class="duo" id="ilk"></div>
 </div></section>
 
-<section class="band"><div class="in">
+<section class="band deep"><div class="in">
   <h2>Kendi promptuna ne eklemelisin?</h2>
   <ul>
     <li><strong>Her zaman:</strong> “Bitirdim demeden önce aç, dene, en zayıf üç şeyi bul, düzelt ve tekrar bak.” Yapay zekâ bunu her zaman kendiliğinden yapmıyor; ilk denemedeki kısa oyun öyle kaldı.</li>
     <li><strong>Aklında bir görüntü ya da oynanış varsa:</strong> onu yaz. Yazmazsan yapay zekâ senin yerine seçer; güzel seçebilir ama seninki olmaz.</li>
-  </ul>
-</div></section>
-
-<section class="band deep"><div class="in">
-  <h2>Bu testi nasıl okumalısın?</h2>
-  <ul>
-    <li>Her promptla tek temiz deneme yapıldı. Aynı prompt yarın başka bir oyun çıkarabilir; bu bir demo, bilimsel bir test değil.</li>
-    <li>İki ajan da aynı model (Claude Opus 5.6) ve aynı genel kurallarla çalıştı. Kısa promptlu ajana da oyunu nereye kaydedeceğini ve tarayıcıyı nasıl kullanacağını söyleyen aynı teknik not verildi; bu, onu oyununu denemeye yöneltmiş olabilir.</li>
-    <li>Oyunlar bilgisayarda ve telefon boyutunda ekranda denendi. Gerçek telefonda denenmedi, sesleri kulakla dinlenmedi.</li>
-    <li>Kazanma ve kaybetme sayıları, oyunu kendi oynayan test programlarından. Gerçek bir oyuncuda farklı olabilir.</li>
+    <li><strong>Sonra kendin oyna:</strong> “Güzel olmamış” yerine gördüğünü söyle: ne yavaş, ne bulanık, ne tuhaf? Yapay zekâ nedenini kodda arayabilsin.</li>
   </ul>
 </div></section>
 
 <section class="band"><div class="in">
+  <h2>Bu testi nasıl okumalısın?</h2>
+  <ul>
+    <li>Her promptla tek temiz deneme yapıldı. Aynı prompt yarın başka bir oyun çıkarabilir; bu bir demo, bilimsel bir test değil.</li>
+    <li>İki ajan da aynı model (Claude Opus 5.6) ve aynı genel kurallarla çalıştı. Kısa promptlu ajana da oyunu nereye kaydedeceğini ve tarayıcıyı nasıl kullanacağını söyleyen aynı teknik not verildi; bu, onu oyununu denemeye yöneltmiş olabilir.</li>
+    <li>Oyunlar bilgisayarda ve telefon boyutunda ekranda denendi. Gerçek telefonda denenmedi. Düzeltilmiş oyunu yapay zekâ kendisi yapıp sınadı; bağımsız ajanların işi değildir.</li>
+    <li>Kazanma ve kaybetme sayıları, oyunu kendi oynayan test programlarından. Gerçek bir oyuncuda farklı olabilir.</li>
+  </ul>
+</div></section>
+
+<section class="band deep"><div class="in">
   <h2>İki promptun tam metni</h2>
   <div class="duo" id="prompts"></div>
 </div></section>
@@ -104,12 +112,15 @@ Bitirdim demeden önce oyunu tarayıcıda aç, telefon ve bilgisayar boyutunda e
 const P=[
 {k:'kisa-temiz',g:'temiz',m:0,ad:'Kısa prompt',not:'WASD ya da ok tuşlarıyla koş, boşlukla zıpla, rüzgâr gelince E’ye basılı tut. Telefonda ekrandaki düğmeler.'},
 {k:'dolu-temiz',g:'temiz',m:1,ad:'Uzun prompt',not:'Fareyle ya da parmağınla basılı tut, nişan al, bırak: tilki sıçrar. Rüzgâr gelince basılı tut.'},
+{k:'dolu-temiz',id:'once',g:'duzelt',m:1,ad:'Önce',not:'Basılı tut, nişan al, bırak: tilki yalnız zıplayarak ilerler.'},
+{k:'dolu-duzeltilmis',g:'duzelt',m:1,ad:'Sonra',not:'Ok tuşları ya da basılı fare: koş. Boşluk ya da kısa dokunuş: zıpla. Rüzgâr gelince dur.'},
 {k:'kisa',g:'ilk',m:0,ad:'Kısa prompt, ilk hâli',not:'Yalnız klavye: ok tuşları. Hiç denenip düzeltilmedi.'},
 {k:'dolu',g:'ilk',m:1,ad:'Uzun prompt, üç kez düzeltilmiş',not:'Ok tuşları, fare ya da parmak.'}];
 const say=t=>t.split(/\s+/).filter(Boolean).length,en=Math.max(...M.map(say));
-for(const g of ['temiz','ilk'])$(g).innerHTML=P.filter(p=>p.g===g).map(p=>`<div><div class="head"><h3>${p.ad}</h3><span>${say(M[p.m])} kelime</span></div><div class="bar" style="width:${say(M[p.m])/en*100}%"></div>
-<div class="shot" id="s-${p.k}" style="background-image:url(${p.k}.jpg)"><button class="play" data-play="${p.k}">Oyna</button></div>
-<div class="act"><button class="alt" data-big="${p.k}">Tam ekran oyna</button><button class="alt" data-stop="${p.k}" hidden>Durdur</button></div><p class="small" style="margin-top:10px">${p.not}</p></div>`).join('');
+for(const p of P)p.id=p.id||p.k;
+for(const g of ['temiz','duzelt','ilk'])$(g).innerHTML=P.filter(p=>p.g===g).map(p=>`<div><div class="head"><h3>${p.ad}</h3><span>${say(M[p.m])} kelime</span></div><div class="bar" style="width:${say(M[p.m])/en*100}%"></div>
+<div class="shot" id="s-${p.id}" style="background-image:url(${p.k}.jpg)"><button class="play" data-play="${p.id}">Oyna</button></div>
+<div class="act"><button class="alt" data-big="${p.id}">Tam ekran oyna</button><button class="alt" data-stop="${p.id}" hidden>Durdur</button></div><p class="small" style="margin-top:10px">${p.not}</p></div>`).join('');
 $('prompts').innerHTML=M.map((t,i)=>`<div><h3>${i?'Uzun':'Kısa'} prompt</h3><div class="txt">${t}</div><div class="act"><button data-copy="${i}">Promptu kopyala</button></div></div>`).join('');
 
 const rows=[
@@ -120,14 +131,20 @@ const rows=[
 ['“En zayıf üç şeyi yaz, düzelt, en az üç kez.”','Promptta yoktu, ajan oyununu yine de açtı, oynattı ve düzeltti.','Beş tur yaptı, her turda üç zayıf nokta yazdı.'],
 ['“Bir oyun 2–3 dakika sürüyor.”','Süre sabit: 3 dakika.','Test oyuncularından hızlısı 88–102 saniyede bitirdi, yani hedefin altında. Ötekiler 105–182 saniyede.'],
 ['Ajanın çalışması','Yaklaşık 23 dakika, 129 adım.','Yaklaşık 41 dakika, 92 adım.']];
+const fark=[
+['“Daha yavaş”','Tilki koşmuyordu, her adım için çömelip zıplıyordu. Klavyede her zıplamadan önce 0,44 saniye bekliyordu.','Artık koşuyor, saniyede 8,8 metreye kadar. Kısa promptun tilkisi 8,2 ile koşuyor.'],
+['“Görüntü kalitesi düşük”','1920×1080 ekranda orman 1438×738 çizilip büyütülüyordu, üstüne kalın bir boya filtresi geliyordu.','Orman tam boyda çiziliyor: 1797×922. Filtre inceldi, ayrıntılar geri geldi.'],
+['“Zıplaması saçma”','Top gibi yüksek ve asılı bir zıplama, mantarda takla.','Alçak ve hızlı bir sıçrayış, iniş çıkıştan hızlı. Takla yok; çalıya dayanınca üstünden atlıyor.'],
+['Bir oyun kaç saniye?','Test oyuncularında 88–182.','Hızlanınca kısaldı: 58–119. Çok yavaş oynayan yine kaybedebiliyor.']];
+$('fark').innerHTML=fark.map(([a,b,c])=>`<div><p class="q">${a}</p><p><b>Önce</b>${b}</p><p><b>Sonra</b>${c}</p></div>`).join('');
 $('rows').innerHTML=rows.map(([a,b,c])=>`<div><p class="q">${a}</p><p><b>Kısa</b>${b}</p><p><b>Uzun</b>${c}</p></div>`).join('');
 
 const stop=k=>{const s=$('s-'+k);s.querySelector('iframe')?.remove();s.querySelector('.play').hidden=false;s.classList.remove('big');document.querySelector(`[data-stop=${k}]`).hidden=true;$('close').hidden=true;document.body.style.overflow=''};
-const play=(k,big)=>{for(const p of P)if(p.k!==k)stop(p.k);const s=$('s-'+k);let f=s.querySelector('iframe');
- if(!f){f=document.createElement('iframe');f.title=P.find(p=>p.k===k).ad+': oyun';f.allow='autoplay; fullscreen';f.src=k+'.html';f.onload=()=>f.contentWindow.focus();s.append(f);s.querySelector('.play').hidden=true;document.querySelector(`[data-stop=${k}]`).hidden=false}
+const play=(k,big)=>{for(const p of P)if(p.id!==k)stop(p.id);const o=P.find(p=>p.id===k);const s=$('s-'+k);let f=s.querySelector('iframe');
+ if(!f){f=document.createElement('iframe');f.title=o.ad+': oyun';f.allow='autoplay; fullscreen';f.src=o.k+'.html';f.onload=()=>f.contentWindow.focus();s.append(f);s.querySelector('.play').hidden=true;document.querySelector(`[data-stop=${k}]`).hidden=false}
  if(big){s.classList.add('big');$('close').hidden=false;document.body.style.overflow='hidden'}f.contentWindow?.focus()};
 $('close').addEventListener('click',()=>{document.querySelectorAll('.big').forEach(s=>s.classList.remove('big'));$('close').hidden=true;document.body.style.overflow=''});
-for(const g of ['temiz','ilk'])$(g).addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.play)play(d.play);if(d.big)play(d.big,1);if(d.stop)stop(d.stop)});
+for(const g of ['temiz','duzelt','ilk'])$(g).addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.play)play(d.play);if(d.big)play(d.big,1);if(d.stop)stop(d.stop)});
 $('prompts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=M[b.dataset.copy],o='Promptu kopyala',ok=m=>{b.textContent=m;setTimeout(()=>b.textContent=o,1600)};
  const old=()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let r=false;try{r=document.execCommand('copy')}catch{}a.remove();ok(r?'Kopyalandı':'Elle seçip kopyala')};
  navigator.clipboard?.writeText?navigator.clipboard.writeText(t).then(()=>ok('Kopyalandı'),old):old()});

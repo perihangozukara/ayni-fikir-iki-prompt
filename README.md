@@ -1,10 +1,10 @@
 # Aynı fikir, iki prompt
 
-Aynı küçük oyun fikri, iki farklı prompt, yan yana dört oyun. **Demo / deneme çalışmasıdır.**
+Aynı küçük oyun fikri, iki farklı prompt, yan yana beş oyun. **Demo / deneme çalışmasıdır.**
 
 > Gece ormanında küçük bir tilki, fırtına gelmeden ateş böceklerini toplayıp yuvasına ışık taşıyor.
 
-**Sonuç:** Birbirini görmeyen iki ajandan ikisi de iyi bir oyun yaptı. Uzun prompt oyunun iyi olup olmayacağını değil, nasıl bir oyun olacağını belirledi.
+**Sonuç:** Uzun prompt istenen görünüşü verdi ama iyi oynanan bir oyunu garanti etmedi. Tilki yavaştı, görüntü bulanıktı, zıplaması tuhaftı. Ajan bunu kendi testlerinde fark etmedi; bir insan oynayınca görüldü ve tek cümlelik geri bildirimle düzeltildi.
 
 ## Temiz deney: iki bağımsız ajan
 
@@ -18,6 +18,12 @@ Aynı küçük oyun fikri, iki farklı prompt, yan yana dört oyun. **Demo / den
 
 ![Kısa promptla yapılan oyun](kisa-temiz.jpg)
 ![Uzun promptla yapılan oyun](dolu-temiz.jpg)
+
+## Oynadıktan sonra: düzeltilmiş sürüm
+
+[`dolu-duzeltilmis.html`](dolu-duzeltilmis.html), uzun promptla yapılan oyunun geri bildirimden sonraki hâli. Tilki artık koşuyor, orman tam çözünürlükte çiziliyor, zıplama yerçekimine uyuyor. Bu sürüm bağımsız ajanın işi değildir; asıl hâli karşılaştırma için duruyor.
+
+![Düzeltilmiş oyun](dolu-duzeltilmis.jpg)
 
 ## İlk deneme neden yanılttı?
 
@@ -33,7 +39,7 @@ Ya da dosyaları indir, `index.html` dosyasını tarayıcıda aç. Kurulum yok, 
 
 ## Sonucu okurken
 
-- Dört oyunu da Claude Opus 5.6 yaptı. Her promptla tek temiz deneme var; bu bir demo, bilimsel bir test değil.
+- Beş oyunu da Claude Opus 5.6 yaptı. Her promptla tek temiz deneme var; bu bir demo, bilimsel bir test değil.
 - İki ajana da aynı teknik not verildi (nereye kaydedeceği, tarayıcıyı nasıl kullanacağı). Bu, kısa promptlu ajanı oyununu denemeye yöneltmiş olabilir.
 - Oyunlar bilgisayarda ve telefon boyutunda ekranda denendi. Gerçek telefonda denenmedi.
 - Süre ölçümleri, oyunu kendi oynayan küçük bir test programından geliyor.
@@ -46,4 +52,4 @@ Ya da dosyaları indir, `index.html` dosyasını tarayıcıda aç. Kurulum yok, 
 
 ---
 
-**English:** The same small game idea, built with Claude from a 21-word prompt and from a 165-word prompt. In the clean run, two agents that could not see each other each got one prompt, and both made a good game: the long prompt decided what kind of game it was, not whether it was good. Open `index.html` to play all four games (in Turkish). This is a demo, not a controlled experiment.
+**English:** The same small game idea, built with Claude from a 21-word prompt and from a 165-word prompt. In the clean run, two agents that could not see each other each got one prompt. The long prompt gave the look I asked for, but not good play: the fox was slow, the picture blurry and the jump odd. The agent missed this in its own tests; a person playing it did not, and one sentence of feedback fixed it. Open `index.html` to play all five games (in Turkish). This is a demo, not a controlled experiment.
