@@ -21,7 +21,11 @@ Aynı küçük oyun fikri, iki farklı prompt, yan yana beş oyun. **Demo / dene
 
 ## Oynadıktan sonra: düzeltilmiş sürüm
 
-[`dolu-duzeltilmis.html`](dolu-duzeltilmis.html), uzun promptla yapılan oyunun geri bildirimden sonraki hâli. Tilki artık koşuyor, orman tam çözünürlükte çiziliyor, zıplama yerçekimine uyuyor. Bu sürüm bağımsız ajanın işi değildir; asıl hâli karşılaştırma için duruyor.
+[`dolu-duzeltilmis.html`](dolu-duzeltilmis.html), uzun promptla yapılan oyunun geri bildirimden sonraki hâli. Tilki artık koşuyor, orman tam çözünürlükte çiziliyor, zıplama yerçekimine uyuyor.
+
+Sonra bir fikir eklendi: orman siyah beyaz başlıyor, tilki geçtiği yeri suluboyayla boyuyor. Fırtına önce varırsa yağmur renkleri siliyor.
+
+Bu sürüm bağımsız ajanın işi değildir; asıl hâli karşılaştırma için duruyor.
 
 ![Düzeltilmiş oyun](dolu-duzeltilmis.jpg)
 
@@ -52,4 +56,4 @@ Ya da dosyaları indir, `index.html` dosyasını tarayıcıda aç. Kurulum yok, 
 
 ---
 
-**English:** The same small game idea, built with Claude from a 21-word prompt and from a 165-word prompt. In the clean run, two agents that could not see each other each got one prompt. The long prompt gave the look I asked for, but not good play: the fox was slow, the picture blurry and the jump odd. The agent missed this in its own tests; a person playing it did not, and one sentence of feedback fixed it. Open `index.html` to play all five games (in Turkish). This is a demo, not a controlled experiment.
+**English:** The same small game idea, built with Claude from a 21-word prompt and from a 165-word prompt. In the clean run, two agents that could not see each other each got one prompt. The long prompt gave the look I asked for, but not good play: the fox was slow, the picture blurry and the jump odd. The agent missed this in its own tests; a person playing it did not, and one sentence of feedback fixed it. A later idea was added on top: the forest starts in black and white, and the fox paints it in watercolour as it runs. Open `index.html` to play all five games (in Turkish). This is a demo, not a controlled experiment.

@@ -50,7 +50,7 @@ ul{margin:0;padding-left:22px;max-width:70ch}li{margin:0 0 8px}
 <main>
 <section class="band"><div class="in">
   <h2>Bir kez oynayıp üç kusur söyledim</h2>
-  <p>“Tilki daha yavaş, görüntü kalitesi düşük, zıplaması da saçma olmuş.” Yapay zekâ bu tek cümleden üç nedeni de buldu ve oyunu düzeltti.</p>
+  <p>“Tilki daha yavaş, görüntü kalitesi düşük, zıplaması da saçma olmuş.” Yapay zekâ bu tek cümleden üç nedeni de buldu ve oyunu düzeltti. Sonra bir fikir ekledim: orman siyah beyaz başlasın, tilki geçtiği yeri suluboyayla boyasın.</p>
   <div class="duo" id="duzelt"></div>
   <div class="rows" id="fark"></div>
 </div></section>
@@ -135,7 +135,8 @@ const fark=[
 ['“Daha yavaş”','Tilki koşmuyordu, her adım için çömelip zıplıyordu. Klavyede her zıplamadan önce 0,44 saniye bekliyordu.','Artık koşuyor, saniyede 8,8 metreye kadar. Kısa promptun tilkisi 8,2 ile koşuyor.'],
 ['“Görüntü kalitesi düşük”','1920×1080 ekranda orman 1438×738 çizilip büyütülüyordu, üstüne kalın bir boya filtresi geliyordu.','Orman tam boyda çiziliyor: 1797×922. Filtre inceldi, ayrıntılar geri geldi.'],
 ['“Zıplaması saçma”','Top gibi yüksek ve asılı bir zıplama, mantarda takla.','Alçak ve hızlı bir sıçrayış, iniş çıkıştan hızlı. Takla yok; çalıya dayanınca üstünden atlıyor.'],
-['Bir oyun kaç saniye?','Test oyuncularında 88–182.','Hızlanınca kısaldı: 58–119. Çok yavaş oynayan yine kaybedebiliyor.']];
+['Bir oyun kaç saniye?','Test oyuncularında 88–182.','Hızlanınca kısaldı: 56–136. Çok yavaş oynayan yine kaybedebiliyor.'],
+['Benim fikrim: boyanan orman','Orman baştan sona renkliydi.','Orman siyah beyaz başlıyor, tilki geçtiği yeri boyuyor. Yuvaya ışık geldikçe gökyüzü de renkleniyor. Fırtına önce varırsa yağmur renkleri siliyor.']];
 $('fark').innerHTML=fark.map(([a,b,c])=>`<div><p class="q">${a}</p><p><b>Önce</b>${b}</p><p><b>Sonra</b>${c}</p></div>`).join('');
 $('rows').innerHTML=rows.map(([a,b,c])=>`<div><p class="q">${a}</p><p><b>Kısa</b>${b}</p><p><b>Uzun</b>${c}</p></div>`).join('');
 

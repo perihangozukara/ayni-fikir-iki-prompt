@@ -143,13 +143,25 @@ ren.outputColorSpace=THREE.LinearSRGBColorSpace;ren.autoClear=false;ren.setClear
 const scene=new THREE.Scene();scene.matrixWorldAutoUpdate=true;
 const cam=new THREE.PerspectiveCamera(36,1,.5,140);
 
+// boya haritası: dünyaya yukarıdan bakan küçük bir tuval (metre başına 4 hücre)
+const BO={x0:-34,z0:-40,W:68,H:58,nx:272,nz:232};BO.n=BO.nx*BO.nz;BO.hedef=new Float32Array(BO.n);BO.simdi=new Float32Array(BO.n);BO.d=new Uint8Array(BO.n);
+BO.tx=new THREE.DataTexture(BO.d,BO.nx,BO.nz,THREE.RedFormat,THREE.UnsignedByteType);BO.tx.minFilter=BO.tx.magFilter=THREE.LinearFilter;BO.tx.needsUpdate=true;
+function boya(x,z,r){const c=BO.W/BO.nx,i0=Math.max(0,Math.floor((x-r-BO.x0)/c)),i1=Math.min(BO.nx-1,Math.ceil((x+r-BO.x0)/c)),j0=Math.max(0,Math.floor((z-r-BO.z0)/c)),j1=Math.min(BO.nz-1,Math.ceil((z+r-BO.z0)/c));
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot(BO.x0+(i+.5)*c-x,BO.z0+(j+.5)*c-z)/r;if(d>=1)continue;const v=Math.min(1,(1-d)*1.7),k=j*BO.nx+i;if(v>BO.hedef[k])BO.hedef[k]=v}BO.aktif=2.6}
+function boyaSil(x,z,r){const c=BO.W/BO.nx;for(let j=0;j<BO.nz;j++)for(let i=0;i<BO.nx;i++){const d=Math.hypot(BO.x0+(i+.5)*c-x,BO.z0+(j+.5)*c-z);if(d>r)BO.hedef[j*BO.nx+i]=0}BO.aktif=9}
+function boyaSifir(){BO.hedef.fill(0);BO.simdi.fill(0);BO.d.fill(0);BO.tx.needsUpdate=true;BO.aktif=0;BO.lx=99;BO.lz=99}
+// boya kâğıtta yavaşça yayılır
+function boyaAdim(dt,hiz){if(!(BO.aktif>0))return;BO.aktif-=dt;BO.b=(BO.b||0)+dt;if(BO.b<.03)return;const e=1-Math.exp(-hiz*BO.b),A=BO.simdi,B=BO.hedef,D=BO.d;BO.b=0;for(let i=0;i<BO.n;i++){const q=B[i]-A[i];if(q>.002||q<-.002){A[i]+=q*e;D[i]=A[i]*255}}BO.tx.needsUpdate=true}
 const SPL=12; // 6 iniş lekesi + 6 ateş böceği havuzu
 const U={tN:{value:tN},T:{value:0},storm:{value:0},flash:{value:0},kB:{value:.0042},foxL:{value:new Vector4(0,1,0,5)},foxI:{value:1},
   denL:{value:new Vector4(0,2.2,1,6)},denI:{value:.25},gust:{value:new Vector4(1,0,-999,0)},hole:{value:new Vector4(0,0,20,.4)},camF:{value:new Vector3()},
   spl:{value:Array.from({length:SPL},()=>new Vector4(0,0,1,0))},res:{value:new Vector2(1,1)},aspect:{value:1},fogC:{value:new Vector3(.5,.56,.7)},
-  foxG:{value:new Vector4(0,0,0,0)},hor:{value:.7},camX:{value:new Vector2()},bloom:{value:0},holeR:{value:.2}};
+  foxG:{value:new Vector4(0,0,0,0)},hor:{value:.7},camX:{value:new Vector2()},bloom:{value:0},holeR:{value:.2},tM:{value:BO.tx},boyaU:{value:0}};
 
-const GL_U=`uniform sampler2D tN;uniform float T,storm,flash,kB,foxI,denI,aspect,bloom,holeR;uniform vec4 foxL,denL,gust,hole,foxG;uniform vec3 camF,fogC;uniform vec4 spl[${SPL}];uniform vec2 res;
+const GL_U=`uniform sampler2D tN,tM;uniform float boyaU;
+float boyaM(vec2 p){return texture2D(tM,(p+vec2(34.,40.))/vec2(68.,58.)).r;}
+vec3 kalem(vec3 c){float g=dot(c,vec3(.34,.48,.18));g=.07+.93*smoothstep(.03,.74,g);return g*vec3(.965,.985,1.03);}
+uniform float T,storm,flash,kB,foxI,denI,aspect,bloom,holeR;uniform vec4 foxL,denL,gust,hole,foxG;uniform vec3 camF,fogC;uniform vec4 spl[${SPL}];uniform vec2 res;
 vec3 bend(vec3 w){vec2 d=w.xz-camF.xz;w.y-=kB*dot(d,d);return w;}
 `;
 const WASH_V=`
@@ -254,7 +266,11 @@ void main(){
     float a=smoothstep(1.,.72,r);R0=1.-(1.-R0)*(1.-a*s.w);
     ring+=smoothstep(.62,.93,r)*smoothstep(1.06,.95,r)*s.w;}}
   float bl=smoothstep(0.,1.,bloom*80.-9.-length(vW.xz)+(nA-.5)*14.);
-  R0=max(R0,bl*.62);
+  float pm=boyaM(vW.xz)+(nA-.5)*.34+(nC-.5)*.20;
+  float bo=max(smoothstep(.30,.37,pm),bl);
+  float kiyi=smoothstep(.22,.33,pm)*(1.-smoothstep(.34,.50,pm))*(1.-bl);
+  if(flag>3.5){bo=1.;kiyi=0.;}
+  if(flag<3.5)R0=max(R0,max(bl*.62,bo*(.50+.10*nB)*step(.001,pm)));
   vec3 warm=base*vec3(1.22,1.05,.80)+vec3(.085,.05,.0);
   if(flag>4.5){R0*=.62;warm=base*vec3(1.10,1.0,.92)+vec3(.03,.01,.0);}
   vec3 col=mix(night,warm,clamp(R0,0.,1.));
@@ -275,7 +291,12 @@ void main(){
   float fg=smoothstep(11.,44.,fd+(nA-.5)*9.)*.93;
   fg=max(fg,smoothstep(1.5,-.4,vW.y)*smoothstep(6.,17.,fd)*(.20+.6*(texture2D(tN,vW.xz*.022+vec2(T*.006,0.)).r-.3)));
   col=mix(col,fogC,fg*(1.-.55*bl)*(1.-R0*.7));
-  col=mix(col,col*1.35+vec3(.16,.18,.26),flash);
+  #ifndef GROUND
+    bo=max(bo,smoothstep(.4,.9,em)*smoothstep(.18,.34,denI));
+  #endif
+  col=mix(kalem(col),col,bo);
+  col*=1.-.30*kiyi; // boya kıyıda birikir
+  col=mix(col,col*1.35+vec3(.16,.18,.26)*mix(.6,1.,bo),flash);
   gl_FragColor=vec4(col,id);
 }`;
 const wash=(def={},o={})=>new THREE.ShaderMaterial({uniforms:U,vertexShader:WASH_V,fragmentShader:WASH_F,defines:def,side:o.side??THREE.FrontSide});
@@ -317,6 +338,8 @@ void main(){
     vec3 lc=mix(vec3(.58,.62,.78),vec3(.36,.44,.64),k*.5);lc=mix(lc,vec3(.24,.27,.42)*(1.1-k*.12),storm*.72);
     lc=mix(lc,fogC,smoothstep(r-.02,hor-.06,vU.y)*.75);lc=mix(lc,vec3(.62,.66,.52),bloom*.45);
     col=mix(col,lc,m);}
+  float gk=smoothstep(-.10,.14,boyaU*1.55-.16-max(y,0.)-(n1-.5)*.7);
+  col=mix(kalem(col),col,max(gk,bloom));
   col+=flash*vec3(.10,.11,.16);
   gl_FragColor=vec4(col,0.);
 }`});
@@ -371,11 +394,11 @@ void main(){
   if(drip>0.){vec3 a=vec3(0.);float w=0.;for(int i=0;i<12;i++){float k=(float(i)+.5)/12.,q=1.-.65*k;a+=q*textureLod(tP,clamp(su+vec2(wob.x*.05*drip*k,run*k),.002,.998),0.).rgb;w+=q;}s.rgb=mix(s.rgb,a/w,min(1.,drip*2.2));s.a*=max(0.,1.-drip*1.6);}
   vec3 col=s.rgb;
   float l=lm(col);
-  col=mix(col,vec3(l),-.14);                                  // pigment canlılığı
+  col=mix(col,vec3(l),-.20);                                  // pigment canlılığı
   float dk=1.-l;
   col*=1.+(g-.5)*.20*dk;                                      // tanecik: koyu boya kâğıt çukuruna çöker
   col*=1.+(texture2D(tN,p/300.+.6).b-.42)*.16*dk;             // geri akma lekeleri
-  col=mix(col,vec3(.13,.12,.25),s.a*.62*smoothstep(.30,.56,n1.a+.08)); // kırık kalem çizgisi
+  {float dg=max(s.r,max(s.g,s.b))-min(s.r,min(s.g,s.b)),kr=1.-smoothstep(.03,.12,dg);col=mix(col,mix(vec3(.13,.12,.25),vec3(.10,.10,.11),kr),s.a*(.62+.26*kr)*smoothstep(.30-.14*kr,.56,n1.a+.08));} // kırık kalem çizgisi
   col*=1.-.30*rim;                                            // boya kenarda birikir
   col=mix(col,vec3(.90,.88,.84),drip*(.42+.30*smoothstep(.35,.7,n0.r)));
   col=mix(col,col*vec3(.86,.90,1.),damp);
@@ -617,7 +640,8 @@ const pondU={...U,rip:{value:RIP}};
     for(int i=0;i<6;i++){float a=T-rip[i].z;if(a<2.2){float d=length(vW.xz-rip[i].xy);for(int k=0;k<2;k++){float R=a*2.3-float(k)*.55;c=mix(c,vec3(.97,.96,.92),smoothstep(.16,.0,abs(d-R)+(n-.5)*.12)*step(0.,R)*(1.-a/2.2)*rip[i].w);}}}
     float dl=length(vW-foxL.xyz)/foxL.w;c=mix(c,vec3(1.,.82,.50),smoothstep(1.,.1,dl+(n2-.5)*.7)*.5*foxI);
     for(int i=6;i<${SPL};i++){vec4 s=spl[i];float a=smoothstep(1.,.0,length(vW.xz-s.xy)/s.z+(n2-.5)*.7);c=mix(c,vec3(1.,.84,.50),a*s.w*.7);}
-    c*=1.-.35*smoothstep(4.0,4.7,r+(n-.5)*1.1);c+=flash*.18;
+    c*=1.-.35*smoothstep(4.0,4.7,r+(n-.5)*1.1);float pm=boyaM(vW.xz)+(n-.5)*.34+(n2-.5)*.20,bo=max(smoothstep(.30,.37,pm),smoothstep(0.,1.,bloom*80.-9.-length(vW.xz)+(n-.5)*14.));
+    c=mix(kalem(c),c*vec3(.92,1.02,1.12),bo);c*=1.-.24*smoothstep(.22,.33,pm)*(1.-smoothstep(.34,.50,pm));c+=flash*.18;
     gl_FragColor=vec4(c,.22);}`}));
   m.position.set(POND.x,-.16,POND.z);m.scale.set(1.02,1,.95);m.frustumCulled=false;scene.add(m);
   const lp=new Geo();for(let i=0;i<13;i++){const a=i*2.4+.4,d=1.6+2.7*((i*.37)%1);const s=rr(.34,.62);lp.add(new THREE.CircleGeometry(s,14,.5,TAU-.7),{rot:[-Math.PI/2,0,0],pos:[Math.cos(a)*d,.03+i*.001,Math.sin(a)*d*.8],col:[.36,.58,.36],m:[0,0,0,.6]});if(i%4===0)for(let k=0;k<7;k++){const b=k/7*TAU;lp.add(new THREE.SphereGeometry(.10,6,4),{scl:[1.3,.55,.6],rot:[0,-b,.7],pos:[Math.cos(a)*d+Math.cos(b)*.11,.14,Math.sin(a)*d*.8+Math.sin(b)*.11],col:[1,.80,.86],m:[0,0,0,.75]})}}
@@ -953,19 +977,20 @@ function landFox(){const f=fox;f.x=f.tx;f.z=f.tz;f.y=f.ty;
   if(w){const r=RIP.reduce((a,b)=>a.z<b.z?a:b);r.set(f.x,f.z,G.T,1);for(let i=0;i<16;i++){const a=R()*TAU,s=fr(.8,2.6);part({x:f.x,y:-.1,z:f.z,vx:Math.cos(a)*s,vy:fr(2,4.4),vz:Math.sin(a)*s,gr:9,l:fr(.5,.9),s:fr(.05,.1),r:.86,g:.92,b:1,a:.85,add:0,ty:1})}}
   else{for(let i=0;i<9;i++){const a=R()*TAU,s=fr(1,2.6);part({x:f.x,y:f.y+.08,z:f.z,vx:Math.cos(a)*s,vy:fr(.2,1),vz:Math.sin(a)*s,dr:3.2,l:fr(.45,.9),s:.10,gs:fr(.22,.5),r:.90,g:.84,b:.80,a:.5,add:0,ty:1})}
     for(let i=0;i<4;i++)leaf(f.x+fr(-.6,.6),f.y+.1,f.z+fr(-.6,.6),fr(-1,1),fr(1.6,2.8),fr(-1,1))}
+  boya(f.x,f.z,4.0+Math.min(1.8,f.H*.45)+Math.min(G.carried.length,16)*.09);
   splat(f.x,f.z,2.3+Math.min(G.carried.length,14)*.10+f.H*.25,.8);
   if(G.lc>=3){S.big(G.lc);part({x:f.x,y:f.y+.6,z:f.z,s:.6,gs:3.0,l:.7,r:1,g:.76,b:.30,a:.85,ty:2,add:0})}
   G.combo=0}
 const LC=[[.90,.62,.26],[.80,.42,.24],[.62,.68,.34],[.94,.76,.36]];
-function leaf(x,y,z,vx,vy,vz,l=fr(1.2,2.2)){const c=LC[Math.floor(R()*4)];part({x,y,z,vx,vy,vz,gr:1.6,dr:1.1,l,s:fr(.09,.15),str:1.7,rot:R()*TAU,vr:fr(-3,3),r:c[0],g:c[1],b:c[2],a:.95,add:0,ty:3,fl:2.4})}
+function leaf(x,y,z,vx,vy,vz,l=fr(1.2,2.2)){let c=LC[Math.floor(R()*4)];{const i=Math.floor((x-BO.x0)*4),j=Math.floor((z-BO.z0)*4),m=i>=0&&j>=0&&i<BO.nx&&j<BO.nz?BO.simdi[j*BO.nx+i]:0;if(m<.33&&G.st!=='win'){const g=c[0]*.34+c[1]*.48+c[2]*.18;c=[g,g,g*1.03]}}part({x,y,z,vx,vy,vz,gr:1.6,dr:1.1,l,s:fr(.09,.15),str:1.7,rot:R()*TAU,vr:fr(-3,3),r:c[0],g:c[1],b:c[2],a:.95,add:0,ty:3,fl:2.4})}
 function catchFly(f){f.st='carry';f.t=0;G.carried.push(f);G.lc=(G.lc||0)+1;const n=G.combo++;G.comboT=1.4;S.catch(n,clamp((f.x-fox.x)*.3,-.7,.7));G.idle=0;
   part({x:f.x,y:f.y,z:f.z,s:.15,gs:.70,l:.36,r:1,g:.76,b:.30,a:.95,ty:2,add:0});part({x:f.x,y:f.y,z:f.z,s:.7,gs:.5,l:.26,r:1,g:.88,b:.55,a:.9,ty:5,rot:R()*3});
   for(let i=0;i<8;i++){const a=R()*TAU,b=fr(-1,1),s=fr(1.4,3.6);part({x:f.x,y:f.y,z:f.z,vx:Math.cos(a)*s,vy:b*2+1,vz:Math.sin(a)*s,dr:3,gr:1.5,l:fr(.4,.9),s:fr(.05,.10),r:1,g:.80,b:.42,a:1})}
   if(!G.tut.first){G.tut.first=1;say('Işık peşine takıldı. Yuva karanlık, onu eve götür.',9)}}
 function deliver(){const f=G.carried.shift();f.st='home';f.t=0;f.sx=f.x;f.sy=f.y;f.sz=f.z;f.n=G.stored+G.inFly;f.li=GOAL.findIndex(g=>f.n<g);G.inFly++}
 function arrive(f){G.inFly--;const n=G.stored++;f.st='lamp';f.a=R()*TAU;f.hr=fr(.06,.24);f.hh=fr(-.28,.28);S.home(n,clamp(LAN[f.li].x*.15,-.6,.6));const L=LAN[f.li];for(let i=0;i<4;i++)part({x:L.x,y:L.y,z:L.z,vx:fr(-1.4,1.4),vy:fr(-.6,1.6),vz:fr(-1,1),dr:2,l:fr(.4,.8),s:.07,r:1,g:.82,b:.45});
-  G.lights[f.li]=1;hud();if(G.stored===GOAL[f.li])lantern(f.li)}
-function lantern(k){S.lantern(k);G.shake=.08;const L=LAN[k];part({x:L.x,y:L.y,z:L.z,s:.6,gs:5,l:1.3,r:1,g:.78,b:.34,a:.9,ty:2,add:0});part({x:L.x,y:L.y,z:L.z,s:2.4,gs:2,l:.8,r:1,g:.88,b:.6,a:.8,ty:0});
+  G.lights[f.li]=1;hud();boya(0,.6,3.4+n*.055);if(G.stored===GOAL[f.li])lantern(f.li)}
+function lantern(k){S.lantern(k);boya(0,.4,8+k*2);G.shake=.08;const L=LAN[k];part({x:L.x,y:L.y,z:L.z,s:.6,gs:5,l:1.3,r:1,g:.78,b:.34,a:.9,ty:2,add:0});part({x:L.x,y:L.y,z:L.z,s:2.4,gs:2,l:.8,r:1,g:.88,b:.6,a:.8,ty:0});
   for(let i=0;i<26;i++){const a=R()*TAU,s=fr(1,5);part({x:L.x,y:L.y,z:L.z,vx:Math.cos(a)*s,vy:fr(-.5,3.5),vz:Math.sin(a)*s,dr:1.4,gr:1.2,l:fr(.8,1.8),s:fr(.05,.12),r:1,g:.80,b:.42})}
   const el=$('#lan').children[k+1];el.classList.add('full','pop');G.lit[k]=1;G.wave=G.T;
   if(k===3){win();return}
@@ -989,16 +1014,17 @@ function gustStep(dt){const g=gust;if(!g.on){U.gust.value.w=damp(U.gust.value.w,
 /* akış */
 let capT=0;const cap=$('#cap');function say(t,d=6){capT=d;if(cap.textContent!==t){cap.classList.add('off');clearTimeout(say.k);say.k=setTimeout(()=>{cap.textContent=t;cap.classList.remove('off')},cap.textContent?260:0)}else cap.classList.remove('off')}
 function status(){const left=GOAL[G.stage-1]-G.stored;return G.stage>0&&G.st==='play'?(G.carried.length+G.inFly>=left?'Işık yetiyor. Yuvaya dön.':['Birinci','İkinci','Üçüncü','Son'][G.stage-1]+' fener için '+(left-G.carried.length-G.inFly)+' ışık daha.'):''}
-function reset(){spawnAll();Object.assign(G,{time:0,carried:[],stored:0,inFly:0,stage:1,combo:0,slow:0,ts:1,shake:0,drip:0,bloom:0,end:0,idle:0,delT:0,gustN:0,gustT:20,lights:[0,0,0,0],lit:[0,0,0,0],flash:0,nextBolt:0,wave:-99,damp:0,lc:0,warned:0});
+function reset(){boyaSifir();U.boyaU.value=0;spawnAll();Object.assign(G,{time:0,carried:[],stored:0,inFly:0,stage:1,combo:0,slow:0,ts:1,shake:0,drip:0,bloom:0,end:0,idle:0,delT:0,gustN:0,gustT:20,lights:[0,0,0,0],lit:[0,0,0,0],flash:0,nextBolt:0,wave:-99,damp:0,lc:0,warned:0});
   Object.assign(fox,{vx:0,vz:0,v:0,lean:0,x:START.x,z:START.z,y:hgt(START.x,START.z),yaw:1.75,yawT:1.75,st:'idle',t:0,chg:0,shel:0,stag:0,m:null,u:0,b:0,spin:0});RB.length=0;gust.on=0;U.gust.value.set(1,0,-999,0);U.denI.value=.17;U.denL.value.set(DEN.door[0],2.2,DEN.door[1]-.6,4.6);U.storm.value=0;
   for(const s of U.spl.value){s.set(0,0,1,0);s.t=-1}G.pool=[];PT.length=0;input.q=null;input.jp=null;input.jq=0;input.down=false;
   for(let k=1;k<5;k++)$('#lan').children[k].classList.remove('full','pop');G.foc=null;wake(1);for(const f of flies)if(f.st==='wait')f.t=0;hud();$('#end').classList.remove('on','win')}
 function title(){reset();G.st='title';G.reveal=0;G.revTo=1;G.revSp=.62;$('#title').classList.remove('off');say(touchy?'Parmağını basılı tut, tilki koşsun. Dokun, zıplasın.':'Ok tuşlarıyla ya da fareyi basılı tutarak koş. Boşlukla zıpla.',999)}
-function begin(){G.st='play';$('#title').classList.add('off');$('#hud').classList.add('on');say('Fırtına gelmeden dört feneri de ışıkla doldur.',6)}
-function again(){if(G.end<(G.st==='win'?4.2:2.2))return;reset();G.vig=0;G.reveal=-.2;G.revTo=1;G.revSp=1.5;G.st='play';$('#hud').classList.add('on');say('Fırtına gelmeden dört feneri de ışıkla doldur.',5)}
-function win(){G.st='win';G.end=0;G.left=Math.max(0,STORM_T-G.time);S.finK=0;gust.on=0;input.down=false;const nb=!G.best||G.left>G.best;if(nb){G.best=G.left;try{localStorage.setItem('fo-iyi',String(G.left))}catch(e){}}
-  clearTimeout(say.k);cap.classList.add('off');const e=$('#end');e.querySelector('h2').textContent='Yuva sıcacık';const s=Math.max(1,Math.round(G.left));e.querySelector('p').textContent='';G.endT=`Fırtınaya ${s} saniye kala hepsi evdeydi.`+(nb?'':` En iyin ${Math.round(G.best)} saniye.`)}
-function lose(){G.st='lose';G.end=0;gust.on=0;input.down=false;aim.on=0;S.thunder(1);G.flash=1;clearTimeout(say.k);cap.classList.add('off');const e=$('#end'),k=TOT-G.stored;e.querySelector('h2').textContent='Fırtına önce vardı';e.querySelector('p').textContent=G.stored?`Yuvaya ${G.stored} ışık ulaştı. ${k} ışık daha yeterdi.`:'Işıklar ormanda kaldı. Yolu artık biliyorsun.';$('#hud').classList.remove('on')}
+function begin(){G.st='play';$('#title').classList.add('off');$('#hud').classList.add('on');say('Geçtiğin yer renklenir. Fırtına gelmeden dört feneri doldur.',7)}
+function again(){if(G.end<(G.st==='win'?4.2:2.2))return;reset();G.vig=0;G.reveal=-.2;G.revTo=1;G.revSp=1.5;G.st='play';$('#hud').classList.add('on');say('Geçtiğin yer renklenir. Fırtına gelmeden dört feneri doldur.',6)}
+function boyaOran(){let a=0,b=0;const c=BO.W/BO.nx;for(let j=0;j<BO.nz;j+=2)for(let i=0;i<BO.nx;i+=2){if(play(BO.x0+(i+.5)*c,BO.z0+(j+.5)*c)<.4)continue;a++;if(BO.simdi[j*BO.nx+i]>.33)b++}return Math.round(b/a*100)}
+function win(){G.st='win';G.boyali=boyaOran();G.end=0;G.left=Math.max(0,STORM_T-G.time);S.finK=0;gust.on=0;input.down=false;const nb=!G.best||G.left>G.best;if(nb){G.best=G.left;try{localStorage.setItem('fo-iyi',String(G.left))}catch(e){}}
+  clearTimeout(say.k);cap.classList.add('off');const e=$('#end');e.querySelector('h2').textContent='Yuva sıcacık';const s=Math.max(1,Math.round(G.left));e.querySelector('p').textContent='';G.endT=`Fırtınaya ${s} saniye kala hepsi evdeydi. Boyadığın orman: %${G.boyali}.`}
+function lose(){G.st='lose';G.boyali=boyaOran();boyaSil(fox.x,fox.z,2.6);boya(fox.x,fox.z,3.4);BO.aktif=9;G.end=0;gust.on=0;input.down=false;aim.on=0;S.thunder(1);G.flash=1;clearTimeout(say.k);cap.classList.add('off');const e=$('#end'),k=TOT-G.stored;e.querySelector('h2').textContent='Fırtına önce vardı';e.querySelector('p').textContent=G.stored?`Yağmur renkleri sildi. ${k} ışık daha yeterdi.`:'Işıklar ormanda kaldı. Yolu artık biliyorsun.';$('#hud').classList.remove('on')}
 
 /* girdi */
 let pic={x:0,y:0,w:1,h:1};
@@ -1070,6 +1096,9 @@ function sim(dt0){
     else if(b.st==='lamp'){const L=LAN[b.li];if(st==='win'){const w=sm(.8,3.4,G.end),a=T*.55+b.a,r=lerp(b.hr,3.2+2.6*Math.sin(b.a*3)**2,w);b.x=lerp(L.x,DEN.x,w)+Math.cos(a)*r;b.y=lerp(L.y,3.6+2.6*Math.sin(b.a*5+T*.4),w)+b.hh;b.z=lerp(L.z,DEN.z+1.6,w)+Math.sin(a)*r*.75}else{b.x=L.x+Math.cos(b.ph*.5+b.a)*b.hr;b.y=L.y+b.hh+Math.sin(b.ph*.8)*.06;b.z=L.z+Math.sin(b.ph*.5+b.a)*b.hr}b.b=1;continue}
     b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt}
   if(G.stage===4)for(const c of TRAIN)c.s+=dt*3.0;
+  // tilki geçtiği yeri boyar; taşıdığı ışık arttıkça fırça genişler
+  if(st==='play'||st==='title'){if(Math.hypot(f.x-BO.lx,f.z-BO.lz)>.35){BO.lx=f.x;BO.lz=f.z;boya(f.x,f.z,st==='title'?3.6:3.7+Math.min(nC,16)*.09)}}
+  boyaAdim(dt,st==='lose'?1.1:3.2);U.boyaU.value=damp(U.boyaU.value,st==='lose'?0:G.stored/TOT,1.4,dt);
   // iz geçmişi
   {const h=G.hist=G.hist||[];const l=h[0];if(!l||Math.hypot(l.x-f.x,l.y-f.y,l.z-f.z)>.16){h.unshift({x:f.x,y:f.y,z:f.z});if(h.length>90)h.length=90}}
   // teslim
@@ -1210,7 +1239,7 @@ function tickAll(dt,norender){const n=Math.max(1,Math.ceil(dt/.021));for(let i=0
   if(!norender)renderFrame()}
 sndUI();addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));layout();title();
 ren.compile(scene,cam);tickAll(.016);$('#msg').classList.add('off');setTimeout(()=>$('#msg').remove(),700);last=performance.now();requestAnimationFrame(frame);
-if(TEST)window.__o={brush,page,rtB,fsScene,fsCam,fsq,steer,wall,RUN,G,fox,flies,groups,input,gust,aim,U,S,cam,ren,tickAll,layout,GOAL,DEN,MUSH,STORM_T,toPx,groundAt,limit,win,lose,again,play,THREE,scene,rtA,get pic(){return pic},get Q(){return Q},get fA(){return fA}};
+if(TEST)window.__o={BO,boyaOran,brush,page,rtB,fsScene,fsCam,fsq,steer,wall,RUN,G,fox,flies,groups,input,gust,aim,U,S,cam,ren,tickAll,layout,GOAL,DEN,MUSH,STORM_T,toPx,groundAt,limit,win,lose,again,play,THREE,scene,rtA,get pic(){return pic},get Q(){return Q},get fA(){return fA}};
 </script>
 </body>
 </html>
