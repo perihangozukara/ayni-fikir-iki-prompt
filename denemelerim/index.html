@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yapay zekâ denemelerim</title>
+<meta name="claude:search" content="Yapay zekâ denemeleri tek sayfada: three.js ile yapılmış, tilkinin siyah beyaz ormanı suluboyayla boyadığı oyun ve öteki dört sürümü, kodla çizilmiş kısa film Ormanı Boyayan Tilki. Her denemenin resmi ve düğmesi var. Gri zemin, renkler yalnız resimlerde.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bellota+Text:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e4e4e2,#1b1b1d);--kart:light-dark(#f3f3f1,#29292c);--ink:light-dark(#1d1d1f,#efefec);--soft:light-dark(#55555a,#b4b4b2);--line:light-dark(#1d1d1f2e,#efefec33);--hot:light-dark(#bf3f0d,#ff8f55);--onhot:light-dark(#fff,#1b1b1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.55 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bellota Text","Trebuchet MS",sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(42px,6.4vw,84px);letter-spacing:-.015em}h2{font-size:clamp(34px,4.4vw,56px)}h3{font-size:24px}
+p{margin:0;max-width:60ch}img,video,canvas{display:block;width:100%}
+.in{max-width:1280px;margin:0 auto;padding:0 max(4vw,16px)}
+header .in{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px 5vw;align-items:end;padding-top:clamp(28px,4vw,56px);padding-bottom:clamp(20px,2.6vw,36px)}
+header p{font-size:20px;color:var(--soft)}
+#boya{position:relative;cursor:crosshair;background:#777}#boya canvas{aspect-ratio:1800/883;height:auto;max-height:78vh;object-fit:cover;touch-action:pan-y}
+#boya p{position:absolute;left:max(4vw,16px);bottom:18px;background:var(--kart);color:var(--ink);padding:9px 14px;font-size:16px;line-height:1.35;border-radius:3px;pointer-events:none;transition:opacity .5s}
+#boya.var p{opacity:0}
+section{padding-top:clamp(52px,7vw,104px)}section:last-of-type{padding-bottom:clamp(52px,7vw,104px)}
+.bas{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:clamp(18px,2.2vw,30px);align-items:start}
+.bas.ters{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr)}.bas.ters .yazi{order:-1}
+.yazi{display:grid;gap:14px;justify-items:start}.kucuk{font-size:16px;color:var(--soft)}
+.res{position:relative;border-radius:4px;overflow:hidden;background:#777}.res img{height:auto}
+button{font:700 18px/1.2 "Atkinson Hyperlegible",Verdana,sans-serif;min-height:48px;padding:12px 22px;border:0;border-radius:4px;background:var(--hot);color:var(--onhot);cursor:pointer}
+button:hover{filter:brightness(1.1)}button:active{transform:translateY(1px)}:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button.ikinci{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}button.buyuk{font-size:22px;min-height:58px;padding:14px 34px}
+.alt{margin-top:clamp(34px,4vw,56px)}.dort{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.8vw,24px);margin-top:18px}
+.dort>div{display:flex;flex-direction:column;gap:10px;align-items:flex-start}.dort img{aspect-ratio:16/10;object-fit:cover;border-radius:4px}.dort p{font-size:16px;line-height:1.45;color:var(--soft);flex:1}.dort h3{font-size:22px}
+details{margin-top:28px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;font-weight:700;min-height:48px}
+.iki{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:clamp(18px,3vw,40px);padding:6px 0 26px}.iki>div{display:grid;gap:12px;align-content:start;justify-items:start}.txt{white-space:pre-line;font-size:16px;overflow-wrap:anywhere}
+#film video{height:auto;aspect-ratio:16/9;background:#e9e1cf}#film .res>button{position:absolute;left:50%;top:28%;transform:translate(-50%,-50%)}
+.serit{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-top:24px}
+.serit button{background:none;color:var(--ink);padding:0;font-weight:400;font-size:15px;line-height:1.35;text-align:left;display:grid;gap:8px;align-content:start;border-radius:4px}
+.serit img{border-radius:3px;aspect-ratio:16/9;object-fit:cover}.serit button[aria-current=true] img{outline:4px solid var(--hot);outline-offset:0}
+dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#111;color:#f3f3f1}dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.cubuk{display:flex;gap:10px 18px;align-items:center;justify-content:space-between;padding:6px max(12px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left))}.cubuk p{font-size:15px;line-height:1.3;max-width:none}.cubuk button{background:#f3f3f1;color:#1b1b1d;min-height:44px;padding:8px 18px;flex:none}dialog iframe{border:0;width:100%;height:100%;display:block;background:#111}
+@media(max-width:1000px){.dort{grid-template-columns:repeat(2,minmax(0,1fr))}.serit{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){header .in,.bas,.bas.ters,.iki{grid-template-columns:minmax(0,1fr)}.bas.ters .yazi{order:0}#boya canvas{aspect-ratio:5/4;max-height:none}.serit{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#boya canvas{aspect-ratio:4/5}.dort{grid-template-columns:minmax(0,1fr)}.dort>div{padding-bottom:12px}#film .res>button.buyuk{font-size:18px;min-height:48px;padding:10px 22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>Yapay zekâ denemelerim</h1><p>Fikri ben yazıyorum, kodu yapay zekâ yazıyor. Oyunlar bu sayfada oynanıyor, film de burada izleniyor.</p></div></header>
+<div id="boya"><canvas width="1800" height="883" role="img" aria-label="Oyundaki orman ve gölet. Siyah beyaz resim, üstünde gezdikçe suluboya renklerine kavuşuyor."></canvas><p>Resmin üstünde gez, orman renklensin.</p></div>
+<main class="in">
+<section id="oyun"><h2>three.js ile oyun</h2>
+<div class="bas"><div class="res"><img src="dolu-duzeltilmis.jpg" alt="Oyundan bir kare: turuncu tilki, geçtiği yerleri renklendirdiği siyah beyaz ormanda" width="1280" height="800"></div>
+<div class="yazi"><h3>Fırtınadan Önce</h3><p>Orman siyah beyaz başlıyor, tilki geçtiği yeri suluboyayla boyuyor. Ateş böceklerini topla, fırtına gelmeden yuvaya götür.</p>
+<p class="kucuk">Ok tuşlarıyla ya da farenin düğmesini basılı tutarak koş, boşlukla zıpla. Telefonda parmağını basılı tut: koşar. Kısa dokun: zıplar. Rüzgâr gelince dur.</p>
+<button class="buyuk" data-oyna="dolu-duzeltilmis">Oyna</button>
+<p class="kucuk">three.js, tarayıcıda 3D sahne çizmeye yarayan bir kod kütüphanesi. Oyundaki tilki, orman, yağmur ve sesler kodla yapıldı.</p></div></div>
+<div class="alt"><h3>Aynı oyunun öteki hâlleri</h3><div class="dort" id="oteki"></div></div>
+<details><summary>Oyunu yaptıran iki prompt</summary><div class="iki" id="prompts"></div></details>
+</section>
+<section id="film"><h2>Kodla film</h2>
+<div class="bas ters"><div class="res"><video id="v" src="ormani-boyayan-tilki.mp4" poster="film-afis.jpg" preload="metadata" playsinline width="1920" height="1080"></video><button class="buyuk" id="izle">İzle</button></div>
+<div class="yazi"><h3>Ormanı Boyayan Tilki</h3><p>47 saniyelik bir masal. Bir yağmur bütün renkleri siliyor, tilki kalan tek çiçekten yeniden başlıyor.</p>
+<p>Hiçbir kare video üreten bir yapay zekâdan çıkmadı. Oyunun ormanı sahne oldu; kamerayı, tilkinin yolunu ve yağmuru kod yönetiyor.</p>
+<p class="kucuk">Anlatıcı gerçek bir kişi değil: ses VoxCPM2 ile üretildi. Müzik, yağmur ve gök gürültüsü de kodla yapıldı.</p></div></div>
+<div class="serit" id="serit" aria-label="Filmin sahneleri"></div>
+</section>
+</main>
+<dialog id="d" aria-label="Oyun"><div class="cubuk"><p id="dn"></p><button id="kapat">Kapat</button></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i);
+const M=[`three.js ile tarayıcıda çalışan bir 3D oyun yap: Gece ormanında küçük bir tilki, fırtına gelmeden ateş böceklerini toplayıp yuvasına ışık taşıyor.`,`three.js ile tarayıcıda çalışan bir 3D oyun yap: Gece ormanında küçük bir tilki, fırtına gelmeden ateş böceklerini toplayıp yuvasına ışık taşıyor.
+
+Tek bir index.html ile açılsın. Hem telefonda dokunarak hem bilgisayarda klavyeyle oynansın. Dışarıdan resim ya da ses dosyası kullanma; her şeyi kodla üret.
+
+Hissi: sakin, büyülü, biraz gerilimli. Görünüşte örnek aldığım şey: suluboya masal kitabı resimleri. Birebir kopyalama, ruhunu al. İddialı ol; görselleri sade bırakma.
+
+Oyunun kalbi tek bir hareket olsun ve o hareket ilk 10 saniyede zevk versin. Ses, ışık ve küçük titreşimlerle her hareketin karşılığını hissettir. Kaybetmek adil, tekrar denemek kolay olsun.
+
+Mağaza, envanter, günlük görev ekleme. Tek bölüm yap ama o bölüm bitmiş hissettirsin.
+
+Bitirdim demeden önce oyunu tarayıcıda aç, telefon ve bilgisayar boyutunda ekran görüntüsü al, baştan sona oyna. Gördüğün en zayıf üç şeyi yaz, düzelt ve tekrar bak. Bunu en az üç kez yap.
+
+Şu şartlar sağlanınca bitmiş sayılır: hata mesajı yok, telefonda yazılar okunuyor, ilk kez oynayan biri açıklama okumadan ne yapacağını anlıyor, bir oyun 2–3 dakika sürüyor.`];
+const O=[
+{k:'dolu-duzeltilmis',not:'Ok tuşları ya da basılı fare: koş. Boşluk ya da kısa dokunuş: zıpla. Rüzgâr gelince dur.'},
+{k:'kisa-temiz',ad:'21 kelimelik prompt',yazi:'Tek cümleyle istedim. Tilki koşuyor, zıplıyor, rüzgârda ışığına sarılıyor.',alt:'Işıklı, köşeli bir 3D gece ormanında tilki',not:'WASD ya da ok tuşları: koş. Boşluk: zıpla. Rüzgâr gelince E’ye basılı tut. Telefonda ekrandaki düğmeler.'},
+{k:'dolu-temiz',ad:'165 kelimelik prompt',yazi:'Suluboya geldi ama tilki yavaştı, zıplaması da tuhaftı. Büyük oyun bunun düzeltilmiş hâli.',alt:'Suluboya sayfası gibi çizilmiş gece ormanında tilki',not:'Basılı tut, nişan al, bırak: tilki sıçrar. Rüzgâr gelince basılı tut.'},
+{k:'kisa',ad:'İlk deneme, kısa prompt',yazi:'Hiç denenip düzeltilmedi. Yalnız klavyeyle oynanıyor, telefonda oynanmıyor.',alt:'Basit şekillerle yapılmış karanlık orman',not:'Yalnız klavye: ok tuşları.'},
+{k:'dolu',ad:'İlk deneme, uzun prompt',yazi:'Üç kez denenip düzeltildi. Telefonda da oynanıyor.',alt:'Ateş böcekleriyle aydınlanan gece ormanı',not:'Ok tuşları, fare ya da parmak.'}];
+$('oteki').innerHTML=O.filter(o=>o.ad).map(o=>`<div><img src="${o.k}.jpg" alt="${o.alt}" loading="lazy"><h3>${o.ad}</h3><p>${o.yazi}</p><button class="ikinci" data-oyna="${o.k}" aria-label="${o.ad}: oyna">Oyna</button></div>`).join('');
+$('prompts').innerHTML=M.map((t,i)=>`<div><h3>${i?'Uzun prompt, 165 kelime':'Kısa prompt, 21 kelime'}</h3><div class="txt">${t}</div><button class="ikinci" data-kopya="${i}">Promptu kopyala</button></div>`).join('');
+// oyun penceresi
+const d=$('d'),v=$('v');
+const kapat=()=>{d.querySelector('iframe')?.remove();if(d.open)d.close();document.body.style.overflow=''};
+const oyna=k=>{const o=O.find(o=>o.k===k);v.pause();d.querySelector('iframe')?.remove();$('dn').textContent=o.not;const f=document.createElement('iframe');f.title='Oyun: '+(o.ad||'Fırtınadan Önce');f.allow='autoplay; fullscreen';f.src=k+'.html';f.onload=()=>{f.focus();f.contentWindow?.focus()};d.append(f);d.showModal();document.body.style.overflow='hidden'};
+$('kapat').addEventListener('click',kapat);d.addEventListener('close',kapat);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.oyna)oyna(b.dataset.oyna);
+ if(b.dataset.kopya){const t=M[b.dataset.kopya],ok=m=>{b.textContent=m;setTimeout(()=>b.textContent='Promptu kopyala',1600)};const eski=()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let r=false;try{r=document.execCommand('copy')}catch{}a.remove();ok(r?'Kopyalandı':'Elle seçip kopyala')};navigator.clipboard?.writeText?navigator.clipboard.writeText(t).then(()=>ok('Kopyalandı'),eski):eski()}});
+// film
+const F=[[0, "Bir zamanlar, renkleri solmuş bir orman vardı."], [6.11, "Bir gece küçük bir tilki uyandı. Ayağını bastığı yerde bir çiçek renklendi."], [13.82, "Tilki koştu. Çimenler yeşerdi, yollar ısındı, ateş böcekleri peşine takıldı."], [22.15, "Sonra fırtına geldi. Yağmur, bütün renkleri sildi."], [28.03, "Tilkinin ayağının dibinde tek bir çiçek kaldı."], [32.97, "Tilki o çiçekten başladı, yeniden koştu."], [38.56, "Sabah olduğunda orman, eski renklerini hatırlamıştı."]];
+$('serit').innerHTML=F.map(([t,s],i)=>`<button data-t="${t}"><img src="sahne-${i+1}.jpg" alt="" loading="lazy">${s}</button>`).join('');
+const asil=v.getAttribute('src'),olay=(...n)=>new Promise(r=>n.forEach(e=>v.addEventListener(e,()=>r(e),{once:true}))),sarilir=t=>v.seekable.length>0&&v.seekable.end(v.seekable.length-1)>=t;
+// ileri sarmayı desteklemeyen sunucuda film bir kez bütün olarak indirilir
+let tam=null,istek=0;
+const izle=async t=>{const bu=++istek;$('izle').hidden=true;v.controls=true;
+ if(t>.2){if(v.readyState<1){v.load();await olay('loadedmetadata','error')}
+  if(!sarilir(t))try{const u=await(tam??=fetch(asil).then(r=>r.blob()).then(b=>URL.createObjectURL(b)));if(v.src!==u){v.src=u;if(await olay('loadedmetadata','error')==='error'){v.src=asil;await olay('loadedmetadata','error')}}}catch{tam=null}
+  if(bu!==istek)return}
+ if(t!=null)v.currentTime=t;v.play()?.catch(()=>{})};
+$('izle').addEventListener('click',()=>izle());
+$('serit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;izle(+b.dataset.t+.05);v.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+v.addEventListener('timeupdate',()=>{let n=-1;F.forEach(([t],i)=>{if(v.currentTime>=t-.02)n=i});[...$('serit').children].forEach((b,i)=>b.setAttribute('aria-current',!v.paused&&i===n))});
+v.addEventListener('ended',()=>{v.controls=false;v.load();$('izle').hidden=false;$('izle').textContent='Yeniden izle';for(const b of $('serit').children)b.setAttribute('aria-current',false)});
+// kapak: gezdikçe boyanan orman
+const kap=$('boya'),cv=kap.querySelector('canvas'),g=cv.getContext('2d'),W=1800,H=883,yap=()=>Object.assign(document.createElement('canvas'),{width:W/2,height:Math.ceil(H/2)});
+const mas=yap(),mg=mas.getContext('2d'),ara=Object.assign(document.createElement('canvas'),{width:W,height:H}),ag=ara.getContext('2d');
+const leke=[0,1,2,3].map(()=>{const c=Object.assign(document.createElement('canvas'),{width:200,height:200}),x=c.getContext('2d');for(let i=0;i<46;i++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*52,b=16+Math.random()*30;x.globalAlpha=.34;x.beginPath();x.arc(100+Math.cos(a)*r,100+Math.sin(a)*r,b,0,7);x.fill()}return c});
+const yukle=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=s});
+let gri,renk,kuy=[],son=null,don=0;
+const ciz=()=>{g.drawImage(gri,0,0,W,H);ag.globalCompositeOperation='copy';ag.drawImage(mas,0,0,W,H);ag.globalCompositeOperation='source-in';ag.drawImage(renk,0,0,W,H);g.drawImage(ara,0,0)};
+const adim=n=>{for(const q of kuy){const u=Math.min(1,(n-q.t)/620);if(u<0)continue;const s=q.r*(.45+.55*(1-(1-u)**3));mg.save();mg.translate(q.x/2,q.y/2);mg.rotate(q.a);mg.globalAlpha=.5;mg.drawImage(leke[q.l],-s/2,-s/2,s,s);mg.restore();q.b=u>=1}kuy=kuy.filter(q=>!q.b);ciz();don=kuy.length?requestAnimationFrame(adim):0};
+const sur=(x,y,r,t=performance.now())=>{kuy.push({x,y,r,t,a:Math.random()*6.28,l:Math.random()*4|0});if(!don)don=requestAnimationFrame(adim)};
+const yer=e=>{const b=cv.getBoundingClientRect(),k=Math.max(b.width/W,b.height/H);return[(e.clientX-b.left-b.width/2)/k+W/2,(e.clientY-b.top-b.height/2)/k+H/2]};
+const gez=e=>{if(!renk)return;const p=yer(e);if(son&&Math.hypot(p[0]-son[0],p[1]-son[1])<26)return;const a=son||p,n=Math.max(1,Math.min(12,Math.hypot(p[0]-a[0],p[1]-a[1])/60|0));for(let i=1;i<=n;i++)sur(a[0]+(p[0]-a[0])*i/n,a[1]+(p[1]-a[1])*i/n,170);son=p;kap.classList.add('var')};
+cv.addEventListener('pointermove',gez);cv.addEventListener('pointerdown',e=>{son=null;gez(e)});cv.addEventListener('pointerleave',()=>son=null);
+Promise.all([yukle('orman-gri.jpg'),yukle('orman-renk.jpg')]).then(([a,b])=>{gri=a;renk=b;const s=matchMedia('(prefers-reduced-motion:reduce)').matches,n=performance.now();for(let i=0;i<30;i++){const u=i/29;sur(560+u*760,640-Math.sin(u*3.1)*150+(Math.random()-.5)*60,190+Math.random()*60,s?n-1000:n+300+i*55)}}).catch(()=>{kap.hidden=true});
+}
+</script>
+</body>
+</html>

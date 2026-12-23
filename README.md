@@ -29,6 +29,16 @@ Bu sürüm bağımsız ajanın işi değildir; asıl hâli karşılaştırma iç
 
 ![Düzeltilmiş oyun](dolu-duzeltilmis.jpg)
 
+## Bütün denemeler tek sayfada, kodla yapılan filmle
+
+[`denemelerim/`](denemelerim/) beş oyunu ve 47 saniyelik kısa film "Ormanı Boyayan Tilki"yi bir sayfada topluyor.
+
+**Aç:** https://perihangozukara.github.io/ayni-fikir-iki-prompt/denemelerim/
+
+Film, oyunun ormanında kodla çekildi; hiçbir kare video üreten bir yapay zekâdan çıkmadı. Anlatıcı gerçek bir kişi değil, sesi VoxCPM2 ile üretildi. Müzik ve yağmur sesi kodla yapıldı.
+
+![Ormanı Boyayan Tilki filminin afişi](denemelerim/film-afis.jpg)
+
 ## İlk deneme neden yanılttı?
 
 İlk iki oyun ([`kisa.html`](kisa.html), [`dolu.html`](dolu.html)) aynı sohbette yapıldı. Kısa olan ilk hâliyle bırakıldı, uzun olan üç kez açılıp düzeltildi. Aradaki büyük fark yalnız prompttan gelmiyordu.
@@ -51,9 +61,10 @@ Ya da dosyaları indir, `index.html` dosyasını tarayıcıda aç. Kurulum yok, 
 ## Kullanılanlar
 
 - [three.js](https://threejs.org) 0.169.0, 0.180.0 ve 0.184.0 (MIT)
-- Caveat Brush, Mali ve Bellota yazı tipleri (Google Fonts)
-- Resim ve ses dosyası yok; oyunların içindeki her şey kodla üretildi.
+- [VoxCPM2](https://github.com/OpenBMB/VoxCPM): filmin anlatıcı sesi
+- Caveat Brush, Mali, Bellota ve Atkinson Hyperlegible yazı tipleri (Google Fonts)
+- Oyunlarda resim ve ses dosyası yok; içlerindeki her şey kodla üretildi.
 
 ---
 
-**English:** The same small game idea, built with Claude from a 21-word prompt and from a 165-word prompt. In the clean run, two agents that could not see each other each got one prompt. The long prompt gave the look I asked for, but not good play: the fox was slow, the picture blurry and the jump odd. The agent missed this in its own tests; a person playing it did not, and one sentence of feedback fixed it. A later idea was added on top: the forest starts in black and white, and the fox paints it in watercolour as it runs. Open `index.html` to play all five games (in Turkish). This is a demo, not a controlled experiment.
+**English:** The same small game idea, built with Claude from a 21-word prompt and from a 165-word prompt. In the clean run, two agents that could not see each other each got one prompt. The long prompt gave the look I asked for, but not good play: the fox was slow, the picture blurry and the jump odd. The agent missed this in its own tests; a person playing it did not, and one sentence of feedback fixed it. A later idea was added on top: the forest starts in black and white, and the fox paints it in watercolour as it runs. Open `index.html` to play all five games (in Turkish). The `denemelerim` folder adds a 47-second film shot in the game's forest with code; its narrator is a synthetic voice made with VoxCPM2. This is a demo, not a controlled experiment.
