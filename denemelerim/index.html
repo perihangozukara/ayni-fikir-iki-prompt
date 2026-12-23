@@ -94,7 +94,7 @@ $('prompts').innerHTML=M.map((t,i)=>`<div><h3>${i?'Uzun prompt, 165 kelime':'Kı
 const d=$('d'),v=$('v');
 const kapat=()=>{d.querySelector('iframe')?.remove();if(d.open)d.close();document.body.style.overflow=''};
 const oyna=k=>{const o=O.find(o=>o.k===k);v.pause();d.querySelector('iframe')?.remove();$('dn').textContent=o.not;const f=document.createElement('iframe');f.title='Oyun: '+(o.ad||'Fırtınadan Önce');f.allow='autoplay; fullscreen';f.src=k+'.html';f.onload=()=>{f.focus();f.contentWindow?.focus()};d.append(f);d.showModal();document.body.style.overflow='hidden'};
-$('kapat').addEventListener('click',kapat);d.addEventListener('close',kapat);
+$('kapat').addEventListener('click',kapat);d.addEventListener('close',()=>{if(!d.open)kapat()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.oyna)oyna(b.dataset.oyna);
  if(b.dataset.kopya){const t=M[b.dataset.kopya],ok=m=>{b.textContent=m;setTimeout(()=>b.textContent='Promptu kopyala',1600)};const eski=()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let r=false;try{r=document.execCommand('copy')}catch{}a.remove();ok(r?'Kopyalandı':'Elle seçip kopyala')};navigator.clipboard?.writeText?navigator.clipboard.writeText(t).then(()=>ok('Kopyalandı'),eski):eski()}});
 // film
